@@ -1,0 +1,22 @@
+{
+  "labels": [
+    { "name": "bug",              "color": "d73a4a", "description": "Something does not work as specified" },
+    { "name": "enhancement",      "color": "a2eeef", "description": "New feature or request" },
+    { "name": "documentation",    "color": "0075ca", "description": "Improvements or additions to documentation" },
+    { "name": "question",         "color": "d876e3", "description": "Further information is requested" },
+    { "name": "duplicate",        "color": "cfd3d7", "description": "This issue or pull request already exists" },
+    { "name": "wontfix",          "color": "ffffff", "description": "This will not be worked on" },
+    { "name": "good first issue", "color": "7057ff", "description": "Good for newcomers" },
+    { "name": "help wanted",      "color": "008672", "description": "Extra attention is needed" },
+
+    { "name": "area:model",       "color": "1d76db", "description": "Primitives, standard concepts, axioms" },
+    { "name": "area:language",    "color": "1d76db", "description": "Morph language and grammar" },
+    { "name": "area:parser",      "color": "1d76db", "description": "Lexer, parser, kinds, loader" },
+    { "name": "area:agents",      "color": "1d76db", "description": "Agent tooling: agents, skills, hooks, workflow" },
+
+    { "name": "spec-finding",     "color": "fbca04", "description": "Two places disagree, or the spec does not cover something" },
+    { "name": "gap",              "color": "e99695", "description": "A construct or concept the spec does not have yet" },
+    { "name": "decision",         "color": "5319e7", "description": "Needs a decision; recorded in the spec roadmap once made" }
+  ],
+  "remove": ["accessibility", "invalid"]
+}
