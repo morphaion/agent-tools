@@ -25,6 +25,20 @@ The Morphaion repositories also list the marketplace and enable the plugin in th
 
 The skills move cards with `morphaion-board` (in `plugins/morphaion/bin/`, on Claude's `PATH` while the plugin is enabled): `morphaion-board set core#4 "In Review"`, `get core#4`, `statuses`. It looks up the board's fields by name, so board changes need no change here.
 
+### Hooks
+
+`commit-guard` ([`hooks/commit-guard.sh`](plugins/morphaion/hooks/commit-guard.sh)) checks every Bash command Claude runs in a repository that enables the plugin:
+
+| Command | Decision |
+|---|---|
+| a commit message or pull request with a `Co-Authored-By: Claude` trailer or a "Generated with Claude Code" line | denied |
+| `gh pr merge` | denied: Ismail merges |
+| a force push (`--force`, `-f`, `--force-with-lease`, `+refspec`) | denied |
+| `git commit`, `git push` | asks, so each one has your consent, also in auto mode |
+| a push that updates `main` | asks, with a warning: `strategy` has no branch protection |
+
+Other commands pass without a prompt. Text inside commit messages and heredocs is not read as commands. Tests: `plugins/morphaion/hooks/test/commit-guard-test.sh`. The hook needs `jq` and `perl`; without `jq` it warns and lets commands through.
+
 To try a change to the plugin before it is merged: `claude --plugin-dir ./plugins/morphaion`.
 
 Guidance for agents working here: [`AGENTS.md`](AGENTS.md).
