@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# The Morphaion board (GitHub project) in one place. Field and option ids are looked up by
+# name on every call, so renaming or adding a status on the board never breaks this script.
+#
+#   morphaion-board set <issue> <status>   put the issue on the board (if needed) and set its Status
+#   morphaion-board get <issue>            print the issue's Status
+#   morphaion-board statuses               list the Status options
+#
+# <issue> is owner/repo#n, repo#n (owner morphaion) or an issue URL.
+set -euo pipefail
+
+OWNER=morphaion
+PROJECT=1
+
+die() { echo "morphaion-board: $*" >&2; exit 1; }
+
+url_of() {
+  case "$1" in
+    https://*) echo "$1" ;;
+    */*'#'*)   echo "https://github.com/${1%%#*}/issues/${1##*#}" ;;
+    *'#'*)     echo "https://github.com/$OWNER/${1%%#*}/issues/${1##*#}" ;;
+    *)         die "not an issue: $1 (use repo#n, owner/repo#n or a URL)" ;;
+  esac
+}
+
+project_id() { gh project view "$PROJECT" --owner "$OWNER" --format json --jq .id; }
+status_field() { gh project field-list "$PROJECT" --owner "$OWNER" --format json --jq '.fields[] | select(.name=="Status")'; }
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+  statuses)
+    status_field | jq -r '.options[].name'
+    ;;
+  get)
+    [[ $# -eq 1 ]] || die "usage: morphaion-board get <issue>"
+    url=$(url_of "$1")
+    gh project item-list "$PROJECT" --owner "$OWNER" --format json --limit 500 \
+      | jq -r --arg u "$url" '.items[] | select(.content.url==$u) | .status // "(no status)"' \
+      | grep . || die "not on the board: $url"
+    ;;
+  set)
+    [[ $# -eq 2 ]] || die "usage: morphaion-board set <issue> <status>"
+    url=$(url_of "$1"); want=$2
+    field=$(status_field)
+    option=$(jq -r --arg s "$want" '.options[] | select(.name==$s) | .id' <<<"$field")
+    [[ -n "$option" ]] || die "no status '$want'; the board has: $(jq -r '[.options[].name] | join(", ")' <<<"$field")"
+    item=$(gh project item-add "$PROJECT" --owner "$OWNER" --url "$url" --format json --jq .id)
+    gh project item-edit --project-id "$(project_id)" --id "$item" \
+      --field-id "$(jq -r .id <<<"$field")" --single-select-option-id "$option" >/dev/null
+    echo "$url -> $want"
+    ;;
+  *)
+    die "usage: morphaion-board set <issue> <status> | get <issue> | statuses"
+    ;;
+esac

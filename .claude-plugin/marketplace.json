@@ -1,0 +1,12 @@
+{
+  "name": "agent-tools",
+  "owner": { "name": "Morphaion", "url": "https://github.com/morphaion" },
+  "metadata": { "description": "Agent tooling shared by the Morphaion repositories" },
+  "plugins": [
+    {
+      "name": "morphaion",
+      "source": "./plugins/morphaion",
+      "description": "Work-tracking workflow for the Morphaion repositories: start an issue, open a pull request, report a spec finding, write a handoff note"
+    }
+  ]
+}
