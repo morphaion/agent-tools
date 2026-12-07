@@ -1,0 +1,17 @@
+{
+  "name": "morphaion",
+  "version": "0.1.0",
+  "description": "Work-tracking workflow for the Morphaion repositories: start an issue, open a pull request, report a spec finding, write a handoff note",
+  "author": {
+    "name": "Morphaion",
+    "url": "https://github.com/morphaion"
+  },
+  "repository": "https://github.com/morphaion/agent-tools",
+  "license": "Apache-2.0",
+  "network": {
+    "hosts": [
+      "github.com",
+      "api.github.com"
+    ]
+  }
+}
